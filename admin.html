@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarChat — Админ-панель</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="adminLogin" class="screen active">
+  <div class="auth-box">
+    <div class="logo">🛡️ Админ-панель</div>
+
+    <!-- Форма первичной установки пароля (показывается только 1 раз) -->
+    <form id="setupPassForm" class="form active">
+      <p class="hint" style="margin-bottom:16px">🔒 Первый запуск. Придумай надёжный пароль и <b>запиши его на бумажку</b> — восстановить будет невозможно!</p>
+      <input type="password" id="setupPass1" placeholder="Придумай пароль" required minlength="4">
+      <input type="password" id="setupPass2" placeholder="Повтори пароль" required>
+      <button type="submit">🔐 Создать пароль</button>
+    </form>
+
+    <!-- Обычная форма входа (появляется, когда пароль уже есть) -->
+    <form id="adminLoginForm" class="form">
+      <input type="password" id="adminPass" placeholder="Пароль админки" required>
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+</div>
+
+<div id="adminMain" class="screen">
+  <aside class="admin-sidebar">
+    <h2>🛡️ Админ</h2>
+    <nav>
+      <button class="nav-btn active" data-section="users">👥 Пользователи</button>
+      <button class="nav-btn" data-section="reports">⚠️ Жалобы <span id="reportsCount"></span></button>
+      <button class="nav-btn" data-section="promos">🎟️ Промокоды</button>
+      <button class="nav-btn" data-section="features">⚙️ Функции</button>
+      <button class="nav-btn" data-section="data">💾 Данные</button>
+      <button class="nav-btn" data-section="password">🔐 Пароль</button>
+    </nav>
+    <a href="index.html" class="logout-btn">← В мессенджер</a>
+  </aside>
+
+  <main class="admin-content">
+
+    <section id="usersSection" class="section active">
+      <h2>👥 Пользователи</h2>
+      <div id="usersList" class="admin-list"></div>
+    </section>
+
+    <section id="reportsSection" class="section">
+      <h2>⚠️ Жалобы</h2>
+      <div id="reportsList" class="admin-list"></div>
+    </section>
+
+    <section id="promosSection" class="section">
+      <h2>🎟️ Промокоды</h2>
+      <form id="newPromoForm" class="inline-form">
+        <input type="text" id="newPromoCode" placeholder="КОД" required>
+        <input type="number" id="newPromoStars" placeholder="Звёзд" min="1" required>
+        <input type="number" id="newPromoUses" placeholder="Макс. активаций" min="1" value="100">
+        <button type="submit">+ Создать</button>
+      </form>
+      <div id="promosList" class="admin-list"></div>
+    </section>
+
+    <section id="featuresSection" class="section">
+      <h2>⚙️ Функции (фич-тогглы)</h2>
+      <p class="hint">Включай/выключай возможности для всех пользователей.</p>
+      <div id="featuresList" class="features-grid"></div>
+    </section>
+
+    <section id="dataSection" class="section">
+      <h2>💾 Экспорт / Импорт данных</h2>
+      <p class="hint">Сохраняй все данные мессенджера в JSON или восстанавливай из файла.</p>
+      <div class="data-buttons">
+        <button class="btn-primary" id="exportBtn">📤 Экспорт в JSON</button>
+        <label class="btn-secondary file-label">
+          📥 Импорт из JSON
+          <input type="file" id="importFile" accept=".json">
+        </label>
+        <button class="btn-danger" id="clearBtn">🗑️ Очистить всё</button>
+      </div>
+    </section>
+
+    <section id="passwordSection" class="section">
+      <h2>🔐 Сменить пароль админки</h2>
+      <form id="changePassForm">
+        <input type="password" id="oldPass" placeholder="Старый пароль" required>
+        <input type="password" id="newPass" placeholder="Новый пароль" required minlength="4">
+        <button type="submit">Сменить пароль</button>
+      </form>
+    </section>
+
+  </main>
+</div>
+
+<!-- Модалка редактирования пользователя -->
+<div class="modal" id="editUserModal">
+  <div class="modal-content">
+    <h2>✏️ Редактировать пользователя</h2>
+    <div id="editUserInfo" class="edit-user-info"></div>
+
+    <label>Имя
+      <input type="text" id="editName">
+    </label>
+    <label>Аватар (эмодзи или URL)
+      <input type="text" id="editAvatar">
+    </label>
+    <label>Звёзды (изменить на)
+      <input type="number" id="editStars" min="0">
+    </label>
+    <label>Юзернейм
+      <input type="text" id="editUsername">
+    </label>
+
+    <div class="actions-grid">
+      <button class="btn-secondary" id="toggleFreeze">🧊 Заморозить/Разбан</button>
+      <button class="btn-secondary" id="toggleVerify">✅ Выдать галочку</button>
+      <button class="btn-secondary" id="removeVerify">❌ Снять галочку</button>
+      <button class="btn-secondary" id="toggleAdmin">🛡️ Выдать/Снять админку</button>
+      <button class="btn-danger" id="deleteUser">🗑️ Удалить пользователя</button>
+    </div>
+
+    <div class="modal-buttons">
+      <button class="btn-primary" id="saveUser">💾 Сохранить</button>
+      <button class="btn-secondary" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="verifyModal">
+  <div class="modal-content">
+    <h2>✅ Выдать галочку</h2>
+    <label>Иконка галочки (эмодзи или URL картинки)
+      <input type="text" id="verifyIcon" placeholder="✅ или https://..." value="✅">
+    </label>
+    <label>Причина выдачи
+      <input type="text" id="verifyReason" placeholder="Например: Официальный аккаунт">
+    </label>
+    <div class="modal-buttons">
+      <button class="btn-primary" id="confirmVerify">Выдать</button>
+      <button class="btn-secondary" data-close>Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>
